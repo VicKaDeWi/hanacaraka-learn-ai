@@ -1,7 +1,8 @@
-﻿numpy
+﻿tensorflow
+streamlit
 pandas
+numpy
 scikit-learn
 matplotlib
 joblib
-tensorflow
-streamlit
+pillow
