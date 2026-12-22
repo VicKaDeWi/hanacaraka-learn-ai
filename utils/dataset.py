@@ -11,7 +11,7 @@ EKSTENSI = {".jpg", ".jpeg", ".png", ".bmp"}
 
 # WAJIB diisi setelah melihat contoh nama file di 01_eda.
 # Kurung (...) menandai ID gambar asli. Contoh untuk "ha_012_aug3.png": r"^[a-z]+_(\d+)_aug"
-POLA_ID = None
+POLA_ID = r"^(?:[a-z]+_original_)?([a-z]+\d+\.[a-z0-9]+)"
 
 
 def ambil_id(nama_file):
