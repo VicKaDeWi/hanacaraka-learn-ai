@@ -61,3 +61,24 @@ def buat_dataset(df, folder_data, kelas, preprocess, latih=False, batch=32):
         ])
         ds = ds.map(lambda x, y: (tf.clip_by_value(aug(x, training=True), 0, 255), y))
     return ds.map(lambda x, y: (preprocess(x), y)).prefetch(tf.data.AUTOTUNE)
+
+
+def siapkan_baja(folder_data):
+    """Unduh BAJA, ambil aksara dasar, seragamkan gambar, kembalikan tabel split."""
+    import kagglehub
+    from PIL import Image
+    from utils.preprocess import normalisasi
+
+    sumber = Path(kagglehub.dataset_download("pratamas/baja-dataset"))
+    csv = next(sumber.rglob("baja_split_v13.csv"))
+    akar = next(sumber.rglob("baja_balanced")).parent
+    df = pd.read_csv(csv)
+    df = df[df["category"] == "aksara-dasar"].reset_index(drop=True)
+    for p in df["path"]:
+        tujuan = Path(folder_data, p).with_suffix(".png")
+        if not tujuan.exists():
+            tujuan.parent.mkdir(parents=True, exist_ok=True)
+            normalisasi(Image.open(akar / p)).save(tujuan)
+    df["asli"] = akar.as_posix() + "/" + df["path"]
+    df["path"] = df["path"].map(lambda p: Path(p).with_suffix(".png").as_posix())
+    return df.rename(columns={"character": "kelas", "group": "group_id"})
