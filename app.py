@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from PIL import Image, ImageFilter, ImageOps
+from scipy import ndimage
 
 ROOT = Path(__file__).parent
 HASIL = ROOT / "results"
@@ -36,19 +37,32 @@ def muat_model(nama):
 
 
 def bersihkan(img):
-    """Foto kertas -> tinta hitam, latar putih, dipotong lalu dibuat persegi."""
+    """Ambil huruf di tengah foto saja -> tinta hitam, latar putih, persegi."""
     abu = img.convert("L")
     abu.thumbnail((800, 800))
     latar = abu.filter(ImageFilter.GaussianBlur(25))   # perkiraan pencahayaan kertas
     tinta = (np.asarray(latar, float) - np.asarray(abu, float)) > 25
-    if not tinta.any():
+    # Goresan yang berdekatan digabung menjadi satu kelompok
+    label, n = ndimage.label(ndimage.binary_dilation(tinta, iterations=6))
+    if n == 0:
         return img
-    ys, xs = np.where(tinta)
-    potong = Image.fromarray(np.where(tinta, 0, 255).astype(np.uint8))
+    nomor = np.arange(1, n + 1)
+    luas = ndimage.sum(tinta, label, nomor)
+    pusat = np.array(ndimage.center_of_mass(tinta, label, nomor))
+    jarak = np.linalg.norm(pusat / tinta.shape - 0.5, axis=1)
+    # Bintik kecil diabaikan, lalu dipilih kelompok yang paling dekat ke tengah
+    calon = np.where(luas >= max(50, 0.15 * luas.max()), jarak, np.inf)
+    if not np.isfinite(calon).any():
+        return img
+    huruf = tinta & (label == nomor[calon.argmin()])
+    ys, xs = np.where(huruf)
+    potong = Image.fromarray(np.where(huruf, 0, 255).astype(np.uint8))
     potong = potong.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     sisi = int(max(potong.size) * 1.4)
     kanvas = Image.new("L", (sisi, sisi), 255)
     kanvas.paste(potong, ((sisi - potong.width) // 2, (sisi - potong.height) // 2))
+    if sisi > 300:   # goresan tipis ditebalkan agar tidak hilang saat diperkecil
+        kanvas = kanvas.filter(ImageFilter.MinFilter(3))
     return kanvas.convert("RGB")
 
 
