@@ -1,0 +1,9 @@
+{
+  "model": "resnet50",
+  "val_accuracy": 0.9087010025978088,
+  "menit_training": 21.01,
+  "parameter": 24148756,
+  "ukuran_MiB": 97.05,
+  "epoch": 15,
+  "tensorflow": "2.22.0"
+}
