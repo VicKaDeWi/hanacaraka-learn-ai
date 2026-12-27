@@ -10,8 +10,6 @@ from scipy import ndimage
 
 from utils.preprocess import normalisasi
 
-from utils.normalisasi import normalisasi
-
 ROOT = Path(__file__).parent
 HASIL = ROOT / "results"
 # latin: (aksara, contoh kata, arti)
@@ -77,15 +75,9 @@ def prediksi(img, pilihan):
     x = tf.image.resize(np.asarray(img, np.float32), (224, 224))[None]
     hasil = []
     for nama in MODEL[pilihan]:
-        # Versi v3 (latih ulang) dipakai otomatis jika filenya sudah ada
-        baru = nama.replace("_v2", "_v3")
-        masukan = x
-        if (ROOT / "models" / "deploy" / f"{baru}.keras").exists():
-            nama = baru
-            masukan = tf.constant(normalisasi(img), tf.float32)[None]
         modul = "resnet50" if "resnet" in nama else "mobilenet_v2"
         prep = getattr(tf.keras.applications, modul).preprocess_input
-        hasil.append(muat_model(nama)(prep(tf.identity(masukan)), training=False).numpy()[0])
+        hasil.append(muat_model(nama)(prep(tf.identity(x)), training=False).numpy()[0])
     return pd.Series(np.mean(hasil, axis=0), index=kelas).sort_values(ascending=False)
 
 
