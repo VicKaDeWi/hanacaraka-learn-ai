@@ -22,7 +22,7 @@ AKSARA = {
     "nya": ("ꦚ", "nyamuk", "nyamuk"), "ma": ("ꦩ", "manuk", "burung"), "ga": ("ꦒ", "gajah", "gajah"),
     "ba": ("ꦧ", "banyu", "air"), "tha": ("ꦛ", "thukul", "tumbuh"), "nga": ("ꦔ", "ngisor", "bawah"),
 }
-MODEL = {"ResNet50": ["resnet50_v2"], "MobileNetV2": ["mobilenetv2_v2"],
+MODEL = {"MobileNetV2": ["mobilenetv2_v2"], "ResNet50": ["resnet50_v2"],
          "Ensemble": ["resnet50_v2", "mobilenetv2_v2"]}
 
 st.set_page_config(page_title="HanacarakaLearn AI", page_icon="📜", layout="wide")
