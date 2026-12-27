@@ -8,6 +8,10 @@ import streamlit as st
 from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage
 
+from utils.preprocess import normalisasi
+
+from utils.normalisasi import normalisasi
+
 ROOT = Path(__file__).parent
 HASIL = ROOT / "results"
 # latin: (aksara, contoh kata, arti)
@@ -73,9 +77,15 @@ def prediksi(img, pilihan):
     x = tf.image.resize(np.asarray(img, np.float32), (224, 224))[None]
     hasil = []
     for nama in MODEL[pilihan]:
+        # Versi v3 (latih ulang) dipakai otomatis jika filenya sudah ada
+        baru = nama.replace("_v2", "_v3")
+        masukan = x
+        if (ROOT / "models" / "deploy" / f"{baru}.keras").exists():
+            nama = baru
+            masukan = tf.constant(normalisasi(img), tf.float32)[None]
         modul = "resnet50" if "resnet" in nama else "mobilenet_v2"
         prep = getattr(tf.keras.applications, modul).preprocess_input
-        hasil.append(muat_model(nama)(prep(tf.identity(x)), training=False).numpy()[0])
+        hasil.append(muat_model(nama)(prep(tf.identity(masukan)), training=False).numpy()[0])
     return pd.Series(np.mean(hasil, axis=0), index=kelas).sort_values(ascending=False)
 
 
@@ -89,8 +99,9 @@ def input_gambar(kunci):
         return None
     img = ImageOps.exif_transpose(Image.open(berkas)).convert("RGBA")
     img = Image.alpha_composite(Image.new("RGBA", img.size, "white"), img).convert("RGB")
-    if st.checkbox("Bersihkan foto kertas", value=sumber == "Kamera", key=f"b{kunci}"):
+    if st.checkbox("Bersihkan foto kertas", value=True, key=f"b{kunci}"):
         img = bersihkan(img)
+    img = normalisasi(img).convert("RGB")   # sama dengan saat training
     st.image(img, caption="Gambar yang dibaca model", width=224)
     return img
 
@@ -107,8 +118,9 @@ if hal == "Beranda":
     st.write("Belajar aksara Jawa nglegena lewat pengenalan tulisan tangan.")
     a, b, c = st.columns(3)
     a.metric("Kelas aksara", 20)
-    b.metric("Jumlah file dataset", "9.382")
-    c.metric("Akurasi validation terbaik", "92,6%")
+    b.metric("Gambar aksara dasar", "10.270")
+    akurasi = pd.read_csv(HASIL / "model_comparison.csv")["acc_val"].max()
+    c.metric("Akurasi validation terbaik", f"{akurasi:.1%}")
 
 elif hal == "Pengenalan Aksara":
     st.title("Pengenalan Aksara")
@@ -121,8 +133,6 @@ elif hal == "Pengenalan Aksara":
         st.subheader(f"{latin} ({skor:.1%})")
         if skor < 0.7:
             st.warning("Model kurang yakin. Coba foto lebih jelas atau tulis lebih besar.")
-        if latin in ("ha", "la", "ta"):
-            st.info("Catatan: ha, la, dan ta mirip sehingga model bisa tertukar.")
         st.bar_chart(p.head(5))
 
 elif hal == "Belajar":
@@ -176,5 +186,5 @@ elif hal == "Analitik Model":
 else:
     st.title("Tentang")
     st.write("UAP Pembelajaran Mesin, Universitas Muhammadiyah Malang.")
-    st.write("Dataset: Javanese Script (Aksara Jawa) Augmented, Kaggle (hannanhunafa).")
+    st.write("Dataset: BAJA (aksara dasar), Kaggle (pratamas).")
     st.write("Teknologi: TensorFlow/Keras, MobileNetV2, ResNet50, Streamlit.")

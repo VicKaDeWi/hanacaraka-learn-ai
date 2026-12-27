@@ -1,9 +1,9 @@
 {
   "model": "mobilenetv2",
-  "val_accuracy": 0.8529411554336548,
-  "menit_training": 11.96,
+  "val_accuracy": 0.900237500667572,
+  "menit_training": 24.64,
   "parameter": 2622420,
   "ukuran_MiB": 13.36,
-  "epoch": 10,
+  "epoch": 15,
   "tensorflow": "2.22.0"
 }

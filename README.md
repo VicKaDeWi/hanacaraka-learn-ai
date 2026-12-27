@@ -8,45 +8,51 @@ melalui pengenalan tulisan tangan.
 (Tambahkan latar belakang dengan kalimatmu sendiri.)
 
 ## Dataset
-- Sumber: https://www.kaggle.com/datasets/hannanhunafa/javanese-script-aksara-jawa-augmented
-- 9.382 file (8.182 train, 1.200 test), sudah termasuk augmentasi
-- Gambar asli: 299 ID di train, 42 ID di test
+- Sumber: https://www.kaggle.com/datasets/pratamas/baja-dataset
+- Dipakai: kategori aksara dasar, 20 kelas, 10.270 gambar (termasuk sebagian augmentasi)
+- Split bawaan dataset: 9.432 train, 421 validation, 417 test
+- Dataset tidak disertakan di repositori, notebook mengunduhnya otomatis
 
-## Pembagian Data
-Data dibagi berdasarkan ID gambar asli agar tidak bocor.
-Validation: 3 gambar asli per kelas dari folder train.
-
-## Keterbatasan Evaluasi
-Test hanya berisi 2 gambar asli per kelas (3 untuk la dan ta),
-sehingga akurasinya cenderung optimis.
+## Preprocessing
+Hitam-putih, huruf dipotong dan diletakkan di tengah (224x224), goresan diambil
+rangkanya lalu ditebalkan sama rata. Aplikasi memakai fungsi yang sama
+(`utils/preprocess.py`). Augmentasi training: translasi, zoom, dan kontras ringan.
 
 ## Model
-[diisi setelah training]
+MobileNetV2 dan ResNet50 pretrained ImageNet. Tahap 1: backbone dibekukan,
+head dilatih. Tahap 2: fine-tuning 30 layer terakhir (learning rate 1e-5).
 
 ## Hasil dan Analisis
-
-| Model | Val Acc | Test A Acc | Test A Macro F1 | Ukuran (MiB) | Inferensi (ms) |
+| Model | Val Acc | Test Acc | Test Macro F1 | Ukuran (MiB) | Inferensi (ms) |
 |---|---|---|---|---|---|
-| MobileNetV2 | 85,3% | 93,9% | 0,940 | 10,6 | 161 |
-| MobileNetV2 fine-tuned | 86,0% | 96,7% | 0,967 | 10,6 | 170 |
-| ResNet50 | 90,9% | 95,1% | 0,952 | 92,8 | 263 |
-| ResNet50 fine-tuned | 92,6% | 95,6% | 0,957 | 92,8 | 263 |
-| Ensemble (fine-tuned) | 91,2% | 96,0% | 0,961 | 103,3 | 433 |
+| MobileNetV2 | 90,0% | 90,4% | 0,902 | 10,6 | 282 |
+| MobileNetV2 fine-tuned | 94,5% | 94,7% | 0,947 | 10,6 | 247 |
+| ResNet50 | 86,5% | 86,1% | 0,853 | 92,8 | 594 |
+| ResNet50 fine-tuned | 97,9% | 97,1% | 0,971 | 92,8 | 617 |
+| Ensemble (fine-tuned) | 97,9% | 98,1% | 0,980 | 103,3 | 864 |
 
 Waktu inferensi diukur per satu gambar di Google Colab.
 
-- Model default dipilih dari validation, yaitu ResNet50 fine-tuned.
-- Di Test A, MobileNetV2 fine-tuned justru tertinggi (96,7%). Test A hanya
-  berasal dari 42 ID gambar asli, sehingga selisih kecil belum meyakinkan.
-- Ensemble tidak melampaui model tunggal terbaik di validation.
-- Kesalahan terbesar: la dan ta ditebak ha. Ketiganya berbentuk mirip
-  (deretan lengkungan), dan pembedanya hanya detail kecil di bagian dalam.
-- Kedua model overfitting (akurasi train sekitar 99%), kemungkinan karena
-  variasi gambar asli sedikit.
-- MobileNetV2 jauh lebih ringan, sedangkan ResNet50 lebih akurat di validation.
+- Model default: ResNet50 fine-tuned (validation tertinggi, setara ensemble,
+  tetapi lebih ringan dan cepat daripada ensemble).
+- Fine-tuning menaikkan validation ResNet50 sekitar 11 poin dan MobileNetV2 4,5 poin.
+- Sebelum fine-tuning MobileNetV2 lebih unggul, sesudahnya ResNet50 yang unggul.
+- MobileNetV2 sekitar 9 kali lebih kecil, cocok untuk perangkat terbatas.
+
+## Keterbatasan
+- Huruf berbeda dari penulis atau grup yang sama dapat muncul di train dan test,
+  sehingga akurasi bisa lebih optimis dibanding pada penulis baru.
+- Foto kertas berbeda dari data latih, sehingga bisa salah walaupun akurasi test tinggi.
+- Model selalu memilih salah satu dari 20 kelas, termasuk untuk gambar yang bukan aksara.
 
 ## Instalasi dan Cara Menjalankan
-[diisi setelah aplikasi jadi]
+Python 3.13.
+```
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
 
 ## Demo
-[diisi setelah deploy]
+[ISI link Streamlit]

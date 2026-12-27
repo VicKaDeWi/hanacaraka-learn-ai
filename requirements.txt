@@ -2,7 +2,9 @@ tensorflow==2.22.0
 streamlit
 pandas
 numpy
+scipy
 scikit-learn
+scikit-image
 matplotlib
 joblib
 pillow
