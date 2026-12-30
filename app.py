@@ -9,6 +9,7 @@ from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage
 
 from utils.preprocess import normalisasi
+from utils.tema import kartu, pasang_tema, spanduk
 
 ROOT = Path(__file__).parent
 HASIL = ROOT / "results"
@@ -26,10 +27,7 @@ MODEL = {"MobileNetV2": ["mobilenetv2_v2"], "ResNet50": ["resnet50_v2"],
          "Ensemble": ["resnet50_v2", "mobilenetv2_v2"]}
 
 st.set_page_config(page_title="HanacarakaLearn AI", page_icon="📜", layout="wide")
-st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Javanese&display=swap');
-.aksara {font-family:'Noto Sans Javanese',serif; font-size:3rem; line-height:2; text-align:center;}
-</style>""", unsafe_allow_html=True)
+pasang_tema()
 
 
 @st.cache_resource(show_spinner="Memuat model...")
@@ -43,7 +41,10 @@ def bersihkan(img):
     abu = img.convert("L")
     abu.thumbnail((800, 800))
     latar = abu.filter(ImageFilter.GaussianBlur(25))   # perkiraan pencahayaan kertas
-    tinta = (np.asarray(latar, float) - np.asarray(abu, float)) > 25
+    beda = np.asarray(latar, float) - np.asarray(abu, float)
+    # Batas mengikuti kontras foto, agar goresan yang tampak pudar tetap terbaca
+    batas = np.clip(0.3 * np.percentile(beda, 99.5), 10, 25)
+    tinta = ndimage.binary_closing(beda > batas, iterations=2)   # sambung celah kecil
     # Goresan yang berdekatan digabung menjadi satu kelompok
     label, n = ndimage.label(ndimage.binary_dilation(tinta, iterations=6))
     if n == 0:
@@ -106,8 +107,7 @@ hal = st.sidebar.radio("Menu", ["Beranda", "Pengenalan Aksara", "Belajar", "Kuis
                                 "Analitik Model", "Tentang"])
 
 if hal == "Beranda":
-    st.title("HanacarakaLearn AI")
-    st.write("Belajar aksara Jawa nglegena lewat pengenalan tulisan tangan.")
+    spanduk()
     a, b, c = st.columns(3)
     a.metric("Kelas aksara", 20)
     b.metric("Gambar aksara dasar", "10.270")
@@ -129,14 +129,12 @@ elif hal == "Pengenalan Aksara":
 
 elif hal == "Belajar":
     st.title("Belajar Aksara")
-    kolom = st.columns(4)
-    for i, (latin, (_, kata, arti)) in enumerate(AKSARA.items()):
-        with kolom[i % 4].container(border=True):
-            tampilkan_aksara(latin)
-            contoh = ROOT / "assets" / "aksara_examples" / f"{latin}.png"
-            if contoh.exists():
-                st.image(str(contoh), caption="Contoh tulisan tangan", width=120)
-            st.write(f"**{latin}** · {kata} ({arti})")
+    st.caption("Disusun per baris, mengikuti urutan ha-na-ca-ra-ka.")
+    daftar = list(AKSARA.items())
+    for awal in range(0, 20, 5):
+        for kolom, (latin, (huruf, kata, arti)) in zip(st.columns(5), daftar[awal:awal + 5]):
+            with kolom:
+                kartu(huruf, latin, kata, arti, ROOT / "assets" / "aksara_examples" / f"{latin}.png")
 
 elif hal == "Kuis":
     st.title("Kuis Menulis")
