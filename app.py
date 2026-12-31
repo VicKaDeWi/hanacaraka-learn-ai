@@ -9,7 +9,7 @@ from PIL import Image, ImageFilter, ImageOps
 from scipy import ndimage
 
 from utils.preprocess import normalisasi
-from utils.tema import kartu, pasang_tema, spanduk
+from utils.tema import beranda, kartu, papan_nama, pasang_tema, spanduk, tips
 
 ROOT = Path(__file__).parent
 HASIL = ROOT / "results"
@@ -103,16 +103,16 @@ def tampilkan_aksara(latin):
     st.markdown(f"<div class='aksara'>{AKSARA[latin][0]}</div>", unsafe_allow_html=True)
 
 
-hal = st.sidebar.radio("Menu", ["Beranda", "Pengenalan Aksara", "Belajar", "Kuis",
-                                "Analitik Model", "Tentang"])
+IKON = {"Beranda": "🏠", "Pengenalan Aksara": "✍️", "Belajar": "📖", "Kuis": "🎯",
+        "Analitik Model": "📊", "Tentang": "ℹ️"}
+papan_nama()
+hal = st.sidebar.radio("Menu", list(IKON), format_func=lambda m: f"{IKON[m]}  {m}",
+                       label_visibility="collapsed")
+tips()
 
 if hal == "Beranda":
     spanduk()
-    a, b, c = st.columns(3)
-    a.metric("Kelas aksara", 20)
-    b.metric("Gambar aksara dasar", "10.270")
-    akurasi = pd.read_csv(HASIL / "model_comparison.csv")["acc_val"].max()
-    c.metric("Akurasi validation terbaik", f"{akurasi:.1%}")
+    beranda(HASIL, ROOT / "assets" / "aksara_examples", AKSARA)
 
 elif hal == "Pengenalan Aksara":
     st.title("Pengenalan Aksara")
