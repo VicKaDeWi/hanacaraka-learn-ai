@@ -174,7 +174,33 @@ elif hal == "Analitik Model":
     st.dataframe(pd.read_csv(HASIL / f"{nama}_test_a_classification_report.csv", index_col=0))
 
 else:
-    st.title("Tentang")
-    st.write("UAP Pembelajaran Mesin, Universitas Muhammadiyah Malang.")
-    st.write("Dataset: BAJA (aksara dasar), Kaggle (pratamas).")
-    st.write("Teknologi: TensorFlow/Keras, MobileNetV2, ResNet50, Streamlit.")
+    st.title("ℹ️ Tentang")
+    st.markdown("""<div class='grid'>
+<section><h4>👩‍💻 Pembuat</h4>
+<p>Nama<em>Vicka Dewi Anggraini</em></p>
+<p>NIM<em>202510370110065</em></p></section>
+<section><h4>🎓 Akademik</h4>
+<p>Mata kuliah<em>Pembelajaran Mesin</em></p>
+<p>Prodi<em>Informatika UMM Malang</em></p></section>
+<section class='tengah'><h4>📜 Sugeng sinau</h4><div class='aksara'>ꦲꦤꦕꦫꦏ</div>
+<p class='tengah'>Nguri-uri budaya Jawa 🌿</p></section>
+<section class='lebar'><h4>🎯 Tentang proyek</h4>
+HanacarakaLearn AI membantu belajar 20 aksara nglegena lewat pengenalan tulisan tangan. ✍️
+Kamu bisa mengenali aksara, mempelajari bentuknya, dan menguji ingatan lewat kuis. 🏆</section>
+<section><h4>🛠️ Teknologi</h4>
+<p>🧠 MobileNetV2 dan ResNet50</p>
+<p>🔥 TensorFlow/Keras</p>
+<p>🎈 Streamlit</p>
+<p>📚 Dataset BAJA (Kaggle)</p></section>
+<section><h4>📱 MobileNetV2</h4>Model ringan dengan <i>depthwise separable convolution</i> dan
+<i>inverted residual</i>. Ukurannya kecil dan cepat, cocok untuk web. ⚡</section>
+<section><h4>🏛️ ResNet50</h4>Model 50 lapis dengan <i>residual connection</i> yang memudahkan
+pelatihan jaringan dalam. Lebih besar, dengan akurasi test lebih tinggi. 🎯</section>
+<section><h4>🔁 Cara dilatih</h4>Keduanya memakai <i>transfer learning</i> dari ImageNet, lalu
+<i>fine-tuning</i> 30 layer terakhir. Ensemble merata-ratakan hasil keduanya. 🤝</section>
+<section><h4>💬 Bahasa</h4><p>🐍 Python</p><p>🎨 HTML dan CSS</p>
+<p>🇮🇩 Antarmuka bahasa Indonesia</p><p>🌿 Sapaan bahasa Jawa</p></section>
+<section class='lebar'><h4>🔗 Tautan</h4>
+<p>📚 <a href='https://www.kaggle.com/datasets/pratamas/baja-dataset' target='_blank'>Dataset BAJA di Kaggle</a></p>
+<p>💻 <a href='https://github.com/VicKaDeWi/hanacaraka-learn-ai' target='_blank'>Repositori GitHub</a></p></section>
+</div>""", unsafe_allow_html=True)
